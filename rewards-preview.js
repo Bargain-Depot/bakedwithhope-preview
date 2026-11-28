@@ -10,16 +10,18 @@
     signOut,updateProfile
   },{
     collection,doc,getDoc,getDocs,getFirestore,query,serverTimestamp,setDoc,where
-  },{firebaseConfig}]=await Promise.all([
+  },{firebaseConfig},{sweetClubConfig}]=await Promise.all([
     import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
     import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
-    import('./firebase-config.js')
+    import('./firebase-config.js'),
+    import('./sweet-club-config.js?v=2')
   ]);
 
   const app=initializeApp(firebaseConfig);
   const auth=getAuth(app);
   const db=getFirestore(app);
+  const registrationOpen=sweetClubConfig.enabled===true;
   const actionSettings={url:'https://bakedwithhope.com/orders.html#sweetClub'};
   const dialog=modal.querySelector('.club-dialog');
   let opener=null;
@@ -29,9 +31,10 @@
     <span class="club-preview-tag">BAKED WITH HOPE · SWEET CLUB</span>
     <h2 id="clubModalTitle">Your Sweet Club ♡</h2>
     <p id="clubGreeting">Sign in to see your punches, rewards, and history.</p>
+    ${registrationOpen?'':'<p class="club-note" id="clubPreviewInfo">Sweet Club is currently in testing. Existing verified accounts can sign in; new customer registration is not open yet.</p>'}
     <div id="clubSignedOut">
       <form id="clubAuthForm">
-        <label class="club-field">First name
+        <label class="club-field" ${registrationOpen?'':'hidden'}>First name
           <input id="clubName" type="text" autocomplete="given-name" maxlength="80" placeholder="Your first name">
         </label>
         <label class="club-field">Email
@@ -42,7 +45,7 @@
         </label>
         <div class="club-actions">
           <button class="primary" id="clubSignIn" type="submit">Log in</button>
-          <button class="club-secondary" id="clubCreate" type="button">Create account</button>
+          <button class="club-secondary" id="clubCreate" type="button" ${registrationOpen?'':'hidden'}>Create account</button>
         </div>
         <button class="club-link" id="clubReset" type="button">Forgot your password?</button>
         <button class="club-link" id="clubResend" type="button">Resend verification email</button>
@@ -177,10 +180,12 @@
 
   $('clubAuthForm').addEventListener('submit',async event=>{
     event.preventDefault();status('Signing you in…');
-    try{await signInWithEmailAndPassword(auth,$('clubEmail').value.trim(),$('clubPassword').value);status('');}
+    try{await signInWithEmailAndPassword(auth,$('clubEmail').value.trim(),$('clubPassword').value);}
+    // The auth-state listener owns the post-login/verification status.
     catch(error){status(friendlyError(error),true);}
   });
   $('clubCreate').addEventListener('click',async()=>{
+    if(!registrationOpen){status('New Sweet Club registrations are not open yet.',true);return;}
     const name=$('clubName').value.trim();
     if (creatingAccount) return;
     if(!name){status('Please enter your first name.',true);$('clubName').focus();return;}
