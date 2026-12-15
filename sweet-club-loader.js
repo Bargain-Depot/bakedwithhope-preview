@@ -12,7 +12,7 @@
 
     const sectionText = root.querySelector('.club-grid > div > p:not(.club-steps)');
     if (sectionText) sectionText.textContent = fullyOpen
-      ? 'Create your free account, see your verified purchases, and earn one free Signature Pack every 10 punches. Each completed order earns one punch.'
+      ? 'Join Sweet Club for a digital punch card. Earn one punch for each eligible completed order after bakery verification, and get a free Signature Pack of 4 mini cakes every 10 punches.'
       : 'Sweet Club is in testing. If you already have a verified account, you can log in and view your digital punch card. New registrations are coming soon.';
 
     const button = root.querySelector('[data-club-open]');
@@ -20,7 +20,7 @@
 
     const note = root.querySelector('.club-card .club-note');
     if (note) note.textContent = fullyOpen
-      ? 'Every verified completed order earns one punch. Rewards appear in your account automatically at 10 punches. Ask Tina about transferring an existing paper card.'
+      ? 'One verified completed order earns one punch. At 10 punches, your free Signature Pack reward appears here. Contact Baked with Hope to arrange reward pickup; existing paper cards can be transferred by the owner.'
       : 'Early access for existing verified accounts. This is a working digital punch card, but new account registration and public launch are not open yet.';
   } catch (error) {
     console.error('Sweet Club initialization failed:', error);
