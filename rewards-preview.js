@@ -66,6 +66,11 @@
         <section><h3>Available rewards</h3><div id="clubAvailableRewards" class="club-list"></div><p class="club-note">Earned a free Signature Pack? Contact Baked with Hope to arrange redemption and pickup. This does not place an order automatically.</p></section>
         <section><h3>Punch history</h3><div id="clubPunchHistory" class="club-list"></div></section>
       </div>
+      <section class="club-balance" aria-labelledby="clubRecentOrdersHeading">
+        <h3 id="clubRecentOrdersHeading">Recent orders ♡</h3>
+        <p class="club-note">Submitted orders from this browser appear here after the bakery accepts them. Completed orders awarded a punch appear across devices. This is not a payment or pickup-status tracker. Older orders may not appear yet.</p>
+        <div id="clubRecentOrders" class="club-list"></div>
+      </section>
       <section><h3>Redeemed rewards</h3><div id="clubRedeemedRewards" class="club-list"></div></section>
       <a id="clubAdminLink" class="club-admin-link" href="sweet-club-owner.html" hidden>Open Sweet Club owner rewards →</a>
     </div>
@@ -148,10 +153,12 @@
     });
   }
   async function loadDashboard(user){
-    const [profile,ledgerSnapshot,rewardsSnapshot,token]=await Promise.all([
+    const [profile,ledgerSnapshot,rewardsSnapshot,ordersSnapshot,token]=await Promise.all([
       ensureProfile(user),
       getDocs(query(collection(db,'punchLedger'),where('customerId','==',user.uid))),
       getDocs(query(collection(db,'rewards'),where('customerId','==',user.uid))),
+      getDocs(query(collection(db,'orders'),where('customerId','==',user.uid)))
+        .catch(error=>{console.warn('Recent completed orders unavailable',error);return {docs:[]};}),
       getIdTokenResult(user)
     ]);
     const punches=Number.isSafeInteger(profile.punches)?profile.punches:0;
@@ -175,6 +182,13 @@
     renderItems($('clubRedeemedRewards'),rewards.filter(item=>item.status==='redeemed'),item=>[
       'Signature Pack redeemed','Redeemed '+formatDate(item.redeemedAt)
     ],'No redeemed rewards yet.');
+    const completedOrders=ordersSnapshot.docs.map(record=>({
+      id:record.id,
+      status:record.data().status,
+      punchAwarded:record.data().punchAwarded,
+      completedAt:timestampValue(record.data().completedAt)
+    }));
+    window.bwhOrderHistory?.renderForEmail?.(user.email,completedOrders);
     $('clubAdminLink').hidden=token.claims.admin!==true;
   }
 
