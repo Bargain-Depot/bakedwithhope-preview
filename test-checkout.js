@@ -11,7 +11,7 @@ section.innerHTML=`<div class="bwh-test-checkout-inner"><button type="button" id
 <form id="bwhTestForm">
 <div class="bwh-test-fields">
 <label>Full name<input name="name" autocomplete="name" maxlength="100" required></label>
-<label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label>Email<input type="email" name="email" autocomplete="email" required><small>Use your Sweet Club email to see this order under Recent orders in this browser.</small></label>
 <label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="40" required></label>
 <label>Payment preference<select name="payment" required><option value="">Select method</option><option>Venmo</option><option>Cash App</option><option>Zelle</option><option>Cash</option></select></label><label id="bwhCashDepositField" style="grid-column:1/-1" hidden>How would you like to pay your 50% cash deposit?<select name="depositMethod"><option value="">Choose deposit payment method</option><option value="Venmo">Venmo</option><option value="Cash App">Cash App</option><option value="Zelle">Zelle</option></select></label><p id="bwhPaymentInstructions" role="status" aria-live="polite" style="grid-column:1/-1;margin:0;padding:12px 14px;border:1px solid #dcc7b7;border-radius:12px;background:#fff8f2;color:#593d34;font-size:14px;line-height:1.5" hidden></p>
 <label id="bwhPickupLocationField">Pickup location<select name="location"><option value="regular">Regular pickup</option><option value="umass">UMass Boston pickup</option></select><small id="bwhSodaPickupNote" class="bwh-soda-pickup-note" role="status" hidden>Dirty sodas are available for regular pickup only so they stay cold and fresh. Remove all dirty sodas from your bag to select UMass Boston pickup.</small></label>
