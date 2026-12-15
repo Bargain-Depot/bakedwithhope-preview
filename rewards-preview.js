@@ -15,7 +15,7 @@
     import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
     import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
     import('./firebase-config.js'),
-    import('./sweet-club-config.js?v=2')
+    import('./sweet-club-config.js?v=3')
   ]);
 
   const app=initializeApp(firebaseConfig);
@@ -41,7 +41,7 @@
           <input id="clubEmail" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com">
         </label>
         <label class="club-field">Password
-          <input id="clubPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+          <input id="clubPassword" type="password" autocomplete="current-password" required placeholder="At least 8 characters for new accounts">
         </label>
         <div class="club-actions">
           <button class="primary" id="clubSignIn" type="submit">Log in</button>
@@ -60,10 +60,10 @@
         <h3 id="clubBalanceHeading">Your punch card</h3>
         <div class="club-punches" id="clubPunches" aria-label="Sweet Club punch progress"></div>
         <strong id="clubPunchSummary">0 of 10 punches</strong>
-        <p>Every completed order verified by Tina earns one punch. Extra punches carry forward.</p>
+        <p>Each eligible completed order earns one punch after the bakery confirms it. Extra punches carry forward.</p>
       </section>
       <div class="club-dashboard-grid">
-        <section><h3>Available rewards</h3><div id="clubAvailableRewards" class="club-list"></div></section>
+        <section><h3>Available rewards</h3><div id="clubAvailableRewards" class="club-list"></div><p class="club-note">Earned a free Signature Pack? Contact Baked with Hope to arrange redemption and pickup. This does not place an order automatically.</p></section>
         <section><h3>Punch history</h3><div id="clubPunchHistory" class="club-list"></div></section>
       </div>
       <section><h3>Redeemed rewards</h3><div id="clubRedeemedRewards" class="club-list"></div></section>
@@ -187,6 +187,8 @@
   $('clubCreate').addEventListener('click',async()=>{
     if(!registrationOpen){status('New Sweet Club registrations are not open yet.',true);return;}
     const name=$('clubName').value.trim();
+    const password=$('clubPassword').value;
+    if(password.length<8){status('Choose a password with at least 8 characters.',true);$('clubPassword').focus();return;}
     if (creatingAccount) return;
     if(!name){status('Please enter your first name.',true);$('clubName').focus();return;}
     status('Creating your Sweet Club account…');
@@ -196,7 +198,7 @@
       await updateProfile(credential.user,{displayName:name});
       await sendEmailVerification(credential.user,actionSettings);
       await signOut(auth);
-      status('Account created! Check your inbox to verify your email. Then return here to log in.');
+      status('Account created! Check your inbox to verify your email, then come back to sign in. Completed orders earn punches after bakery verification.');
     }catch(error){status(friendlyError(error),true);}
     finally{creatingAccount=false;}
   });
@@ -221,10 +223,10 @@
   $('clubSignOut').addEventListener('click',()=>signOut(auth));
 
   onAuthStateChanged(auth,async user=>{
+    if(creatingAccount)return;
     $('clubSignedOut').hidden=Boolean(user);
     $('clubDashboard').hidden=!user;
     if(!user){$('clubGreeting').textContent='Sign in to see your punches, rewards, and history.';return;}
-    if(creatingAccount) return;
     if(!user.emailVerified){
       await signOut(auth);
       status('Please verify your email before signing in. Check your inbox for the verification link.',true);
