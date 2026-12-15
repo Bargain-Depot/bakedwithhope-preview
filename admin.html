@@ -140,6 +140,10 @@
       box-shadow: 9px 9px 0 var(--hot-pink);
     }
 
+    .dashboard-links {display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:24px;position:relative;z-index:2}
+    .dashboard-links .dashboard-button {margin-top:0;font-size:.95rem}
+    .secondary-button {background:#fffdf8}
+    .owner-help {font-size:.88rem;color:#6e5656;line-height:1.7;margin-top:25px;max-width:480px}
     .back-link {
       display: inline-block;
       margin-top: 24px;
@@ -182,17 +186,29 @@
     </h1>
 
     <p>
-      This area is reserved for the owner of Baked with Hope.
-      Google will verify the signed-in account before allowing access
-      to the bakery dashboard.
+      Choose the owner tools you need. Sweet Club rewards and bakery orders
+      have separate secure dashboards.
     </p>
 
- <a
-  class="dashboard-button"
-  href="https://script.google.com/macros/s/AKfycbyzHnskl5J9bOdANItTy1B819uoa1zAXd6TgkahTNiAfRC7H8SelhZpZePTeIZIwH6uLA/exec?page=admin"
->
-  Open Owner Dashboard
-</a>
+    <div class="dashboard-links">
+      <a class="dashboard-button" href="sweet-club-owner.html">
+        Sweet Club Owner Login
+      </a>
+
+      <a class="dashboard-button secondary-button"
+         href="https://script.google.com/macros/s/AKfycbyzHnskl5J9bOdANItTy1B819uoa1zAXd6TgkahTNiAfRC7H8SelhZpZePTeIZIwH6uLA/exec?page=admin"
+         target="_blank" rel="noopener noreferrer">
+        Bakery Orders Dashboard
+      </a>
+    </div>
+
+    <p class="owner-help">
+      Sweet Club uses your verified Firebase owner account. The orders dashboard
+      uses Google's separate Apps Script login. If Google says it cannot open
+      the file, open the orders dashboard in a browser signed in to the bakery's
+      authorized Google account, rather than an in-app browser. If the error
+      persists, the Google Apps Script deployment or access settings may need repair.
+    </p>
 
     <br>
 
