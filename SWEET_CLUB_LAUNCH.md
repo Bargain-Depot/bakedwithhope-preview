@@ -3,12 +3,27 @@
 This repository contains the Baked with Hope Sweet Club customer portal and the
 Firebase backend. The public checkout remains managed by Google Apps Script.
 
-## Current rollout state
+## Current rollout state — public signup switched on December 15, 2026
 
-The frontend loader is installed, but **registration remains OFF** in
-`sweet-club-config.js` (`enabled: false`). This is intentional until the
-Firebase project is configured and security tested. No customers should be
-invited to sign up before the steps below are complete.
+The public member portal on `orders.html` is enabled in
+`sweet-club-config.js` (`enabled: true`, `loginEnabled: true`).
+New members can register and verify email, existing members can sign in,
+and staff with Firebase `admin` permission may manually credit completed orders.
+
+Verified before launch:
+- Owner can sign in and search a customer.
+- Existing verified member sees the 0/10 punch card.
+- Manual test order credited a punch, and the customer saw 1/10.
+- The test order/punch was removed safely and the card returned to 0/10.
+- Eight automated reward-logic tests and five Firestore security rules tests passed.
+
+Still requiring a supervised, post-launch QA check:
+- The complete customer-created signup → verification → initial profile flow.
+- Email password-reset delivery and use.
+- Real 10th-punch issuance, reward display, owner redemption and retry behavior.
+
+No order is auto-credited: an owner verifies a completed bakery order and
+awards its one punch. A free reward is not an automatic pickup order.
 
 ## Prerequisites
 
@@ -122,19 +137,24 @@ the Orders spreadsheet or confirmation email before crediting it through the
 owner tool. Sending an order from checkout or merely marking it paid does not
 automatically grant a punch. The owner tool does not schedule the free pickup.
 
-## 5. Launch Sweet Club
+## 5. Live launch and rollback controls
 
-Only after all above steps pass:
+The website feature switch is now `enabled: true`. The initial launch is
+published through GitHub Pages from the website repo. Follow the deployment
+status in GitHub Actions and test the actual custom domain before announcing
+it broadly.
 
-1. Change `enabled: false` to `enabled: true` in
-   `sweet-club-config.js` in the website GitHub repository.
-2. Commit and publish to the existing GitHub Pages site/custom domain.
-3. Test account creation, verification, login, reset, balance, owner credit and
-   redemption on the **actual** `bakedwithhope.com` domain.
-4. Announce Sweet Club to customers.
+Owners should validate a fresh signup, verification email, password reset,
+new 0/10 balance, and one legitimate verified order on the site. The
+10-punch/redeem flow is currently unit-tested but not yet confirmed end-to-end
+with a real member and owner.
 
-For emergencies, change `enabled` back to `false`. This hides the public
-account UI; existing Firebase accounts/records remain intact.
+For signup problems, edit `sweet-club-config.js` and set
+`enabled: false` while keeping `loginEnabled: true`; that preserves
+existing-member login and hides new registration. For an emergency requiring
+all member access to be disabled through the storefront, set both flags false.
+Changing the frontend flags does **not** remove Firebase users or revoke
+privileged owner backend permissions.
 
 ## Architecture
 
