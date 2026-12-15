@@ -8,7 +8,7 @@
     const existingAccountLogin = sweetClubConfig.loginEnabled === true;
     if (!fullyOpen && !existingAccountLogin) return;
 
-    await import('./rewards-preview.js?v=8');
+    await import('./rewards-preview.js?v=9');
 
     const sectionText = root.querySelector('.club-grid > div > p:not(.club-steps)');
     if (sectionText) sectionText.textContent = fullyOpen
