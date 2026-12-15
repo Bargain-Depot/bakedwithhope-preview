@@ -1,15 +1,14 @@
-/* Sweet Club: customer sign-in can be tested before public registration opens.
- * Keep account creation off until final verification. */
+/* Sweet Club membership loader. Feature flags control registration and login. */
 (async () => {
   const root = document.getElementById('sweetClub');
   if (!root) return;
   try {
-    const { sweetClubConfig } = await import('./sweet-club-config.js?v=2');
+    const { sweetClubConfig } = await import('./sweet-club-config.js?v=3');
     const fullyOpen = sweetClubConfig.enabled === true;
     const existingAccountLogin = sweetClubConfig.loginEnabled === true;
     if (!fullyOpen && !existingAccountLogin) return;
 
-    await import('./rewards-preview.js?v=6');
+    await import('./rewards-preview.js?v=7');
 
     const sectionText = root.querySelector('.club-grid > div > p:not(.club-steps)');
     if (sectionText) sectionText.textContent = fullyOpen
