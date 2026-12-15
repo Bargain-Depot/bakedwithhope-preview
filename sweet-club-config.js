@@ -1,10 +1,9 @@
-/* Sweet Club rollout controls.
- * loginEnabled permits existing verified member accounts to sign in and view
- * their own records during controlled testing.
- * enabled remains OFF until end-to-end launch tests are complete.
- * No private credentials or service account keys belong in this file. */
+/* Sweet Club LIVE.
+ * Public registration and existing-member sign-in are enabled.
+ * Staff confirms eligible completed orders before awarding any punches.
+ * Keep private admin credentials out of public files. */
 export const sweetClubConfig = Object.freeze({
-  enabled: false,
+  enabled: true,
   loginEnabled: true,
   accountUrl: 'https://bakedwithhope.com/orders.html#sweetClub',
   rewardThreshold: 10
