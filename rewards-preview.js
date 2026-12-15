@@ -235,6 +235,13 @@
     finally{await signOut(auth).catch(()=>{});creatingAccount=false;}
   });
   $('clubSignOut').addEventListener('click',()=>signOut(auth));
+  // If a signed-in member submits an order without reloading the page,
+  // refresh only their authenticated dashboard to show the new local receipt.
+  window.addEventListener('bwh:recent-order-saved',()=>{
+    const member=auth.currentUser;
+    if(!member||!member.emailVerified)return;
+    loadDashboard(member).catch(error=>console.warn('Could not refresh recent orders',error));
+  });
 
   onAuthStateChanged(auth,async user=>{
     if(creatingAccount)return;
