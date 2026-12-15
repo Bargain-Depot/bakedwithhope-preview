@@ -222,6 +222,18 @@ form.addEventListener('submit',async event=>{
   const answer=await send(data);
   const selectedPaymentInstruction=paymentInstructions.textContent||'';
   result.textContent='Order '+answer.orderNumber+' received by the bakery. '+(onlyShirts?'Tina will contact you to arrange pickup after the shirts arrive. Check your email. ':'Watch for an email confirmation. ')+'Payment is due within 24 hours or the order will be cancelled.'+(selectedPaymentInstruction?' '+selectedPaymentInstruction:'');
+  // A local receipt is saved only when the bakery returns a successful order number.
+  // It is labeled Submitted, not Paid or Completed, until staff verification.
+  window.bwhOrderHistory?.record?.({
+   email:data.email,
+   orderNumber:answer.orderNumber,
+   total,
+   summary:items.map(item=>
+     (Number(item.quantity||1)>1?Number(item.quantity)+'× ':'')+
+     String(item.name||'Treat')).join(' · '),
+   pickupDate:data.pickupDate,
+   pickupTimeframe:data.pickupTimeframe
+  });
   window.bwhClearCart?.();form.reset();syncPaymentInstructions();refreshDates();section.hidden=false;
  }catch(error){
   result.textContent='Could not confirm the order: '+(error.name==='AbortError'?'request timed out':error.message)+'. Contact the bakery before retrying to avoid duplicates.';
