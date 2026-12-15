@@ -43,5 +43,37 @@
   const matching=normalEmail(email);
   return matching?load().filter(x=>x.email===matching).slice(0,10):[];
  };
- window.bwhOrderHistory=Object.freeze({record,forEmail});
+ const renderForEmail=(email,completed=[])=>{
+  const target=document.getElementById('clubRecentOrders');
+  if(!target)return;
+  const byNumber=new Map();
+  forEmail(email).forEach(item=>byNumber.set(item.orderNumber,item));
+  completed.forEach(item=>{
+   if(item.status!=='completed'||item.punchAwarded!==true)return;
+   const id=String(item.id||'');
+   const old=byNumber.get(id)||{orderNumber:id};
+   byNumber.set(id,{...old,completedAt:item.completedAt,verified:true});
+  });
+  const entries=[...byNumber.values()].sort((a,b)=>
+   Number(b.completedAt||b.submittedAt||0)-Number(a.completedAt||a.submittedAt||0)).slice(0,10);
+  target.replaceChildren();
+  if(!entries.length){
+   const p=document.createElement('p');p.className='club-empty';
+   p.textContent='No recent orders yet. Submitted orders from this device and completed punch-credit orders will appear here.';
+   target.append(p);return;
+  }
+  entries.forEach(item=>{
+   const box=document.createElement('article');box.className='club-list-item';
+   const title=document.createElement('strong');
+   title.textContent='Order '+item.orderNumber;
+   const detail=document.createElement('small');
+   const dateMs=item.submittedAt||item.completedAt||0;
+   const when=dateMs?new Date(dateMs).toLocaleDateString():'Date unavailable';
+   detail.textContent=[when,item.verified?'Completed - Punch awarded':'Submitted on this device (not a payment confirmation)',
+    item.summary||'',Number.isFinite(item.total)?new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(item.total):'',
+    item.pickupDate?'Pickup '+item.pickupDate:''].filter(Boolean).join(' · ');
+   box.append(title,detail);target.append(box);
+  });
+ };
+ window.bwhOrderHistory=Object.freeze({record,forEmail,renderForEmail});
 })();
