@@ -132,6 +132,7 @@ async function checkOwnerAccess(user){
  if(!user){
   $('verificationActions').classList.add('hidden');$('verificationHint').classList.add('hidden');
   $('loginSection').classList.remove('hidden');$('adminSection').classList.add('hidden');
+  resetDirectory();
   const notice=authExitReason;authExitReason='';
   status(notice||'Owner sign-in required.',Boolean(notice));
   return;
@@ -163,6 +164,7 @@ async function checkOwnerAccess(user){
   }
   $('loginSection').classList.add('hidden');$('adminSection').classList.remove('hidden');
   status('Signed in as Sweet Club owner. Verify the bakery order before awarding any punches.');
+  void loadDirectory(true);
  }catch(e){
   $('adminSection').classList.add('hidden');$('loginSection').classList.remove('hidden');
   status('Unable to finish checking your account: '+errorText(e),true);
@@ -201,6 +203,152 @@ $('sendVerification').addEventListener('click',async()=>{
 });
 $('signOut').addEventListener('click',()=>{authExitReason='';signOut(auth);});
 onAuthStateChanged(auth,user=>{if(!loginSubmitted)void checkOwnerAccess(user);});
+
+// Only verified Firebase owners can reach this section. Each directory request
+// also validates the private admin claim on the backend; no client-side role
+// or email string can grant directory access.
+const directory={
+ members:[],pageToken:null,lastProfileDoc:null,hasMore:true,
+ loading:false,mode:'auth',started:false
+};
+const safeNumber=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+const mk=(tag,css,textValue)=>{
+ const el=document.createElement(tag);
+ if(css)el.className=css;
+ if(textValue!==undefined)el.textContent=String(textValue);
+ return el;
+};
+const dateText=value=>{
+ if(!value)return 'Not available';
+ const date=new Date(value);
+ return Number.isFinite(date.getTime())?
+  new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(date):'Not available';
+};
+function resetDirectory(){
+ directory.members=[];directory.pageToken=null;directory.lastProfileDoc=null;
+ directory.hasMore=true;directory.loading=false;directory.mode='auth';directory.started=false;
+ $('directorySearch').value='';
+ $('memberDirectory').replaceChildren();$('directoryCount').textContent='0';
+ $('directoryActive').textContent='0';$('directoryRewards').textContent='0';
+ $('directoryMore').hidden=true;
+ $('memberDirectoryHint').textContent='Member directory loads after owner sign-in.';
+}
+function renderDirectory(){
+ const items=directory.members;
+ const filter=$('directorySearch').value.trim().toLowerCase();
+ $('directoryCount').textContent=String(items.length);
+ $('directoryActive').textContent=String(items.filter(m=>m.hasProfile).length);
+ $('directoryRewards').textContent=String(items.reduce((sum,m)=>sum+safeNumber(m.rewardsEarned),0));
+ const matches=items.filter(m=>
+  [m.displayName,m.email,m.uid].some(x=>String(x||'').toLowerCase().includes(filter))
+ ).sort((a,b)=>(Date.parse(b.joinedAt||'')||0)-(Date.parse(a.joinedAt||'')||0));
+ $('memberDirectory').replaceChildren();
+ $('directoryEmpty').hidden=!!matches.length||!directory.started;
+ for(const m of matches){
+  const card=mk('article','member-card');
+  card.append(mk('h3','',m.displayName||m.email?.split('@')[0]||'Sweet Club member'));
+  card.append(mk('p','member-email',m.email||'Email not available'));
+  const badges=mk('div','');
+  if(m.isOwner)badges.append(mk('span','member-pill','Owner'));
+  if(m.emailVerified===true)badges.append(mk('span','member-pill','Verified'));
+  if(m.emailVerified===false)badges.append(mk('span','member-pill pending','Email not verified'));
+  if(!m.hasProfile)badges.append(mk('span','member-pill pending','Punch card not activated'));
+  card.append(badges);
+  const punches=mk('div','member-punches');
+  punches.append(mk('span','','Current punches'),mk('strong','',safeNumber(m.punches)+'/10'));
+  card.append(punches);
+  card.append(mk('p','member-meta',
+   'Lifetime punches: '+safeNumber(m.lifetimePunches)+
+   '  ·  Rewards earned: '+safeNumber(m.rewardsEarned)+
+   '\nSigned up: '+dateText(m.joinedAt)));
+  const manage=mk('button','secondary',
+   m.isOwner?'Owner account':m.emailVerified===false?'Awaiting verification':'Manage punches & rewards');
+  manage.type='button';
+  manage.disabled=!!m.isOwner||m.emailVerified===false;
+  manage.addEventListener('click',()=>{
+   $('customerQuery').value=m.email||m.uid;
+   $('searchForm').requestSubmit();
+   $('customerLookupCard').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  card.append(manage);
+  $('memberDirectory').append(card);
+ }
+ $('directoryMore').hidden=!directory.hasMore;
+ $('directoryMore').disabled=directory.loading;
+ $('memberDirectoryHint').textContent=directory.mode==='profiles'
+  ?'Showing activated Sweet Club punch cards. To include all accounts (including unverified signups), deploy the updated owner backend. Search filters loaded members.'
+  :'Showing '+items.length+' account'+(items.length===1?'':'s')+
+    (directory.hasMore?' so far. Load more to see additional signups.':'. All account pages have been loaded.')+
+    ' Search filters loaded members.';
+}
+async function loadDirectory(reset=false){
+ if(directory.loading||$('adminSection').classList.contains('hidden'))return;
+ if(reset)resetDirectory();
+ if(!directory.hasMore)return;
+ directory.loading=true;
+ $('directoryMore').disabled=true;
+ $('memberDirectoryHint').textContent='Loading Sweet Club members…';
+ try{
+  let next=[];
+  if(directory.mode==='auth'){
+   try{
+    const result=await call('listSweetClubMembers',{pageToken:directory.pageToken});
+    if(!Array.isArray(result?.members))throw new Error('Invalid member directory response.');
+    next=result.members;
+    directory.pageToken=result.nextPageToken||null;
+    directory.hasMore=Boolean(directory.pageToken);
+   }catch(error){
+    if(error?.code==='functions/not-found'){
+     directory.mode='profiles';directory.lastProfileDoc=null;directory.hasMore=true;
+     return await loadDirectoryProfiles();
+    }
+    throw error;
+   }
+  }else{
+   return await loadDirectoryProfiles();
+  }
+  const seen=new Set(directory.members.map(m=>m.uid));
+  for(const entry of next)if(entry&&entry.uid&&!seen.has(entry.uid)){
+   directory.members.push(entry);seen.add(entry.uid);
+  }
+  directory.started=true;
+  renderDirectory();
+ }catch(error){
+  $('memberDirectoryHint').textContent='Could not load members: '+errorText(error);
+  $('directoryMore').hidden=true;
+ }finally{
+  directory.loading=false;$('directoryMore').disabled=false;
+ }
+}
+async function loadDirectoryProfiles(){
+ // Compatibility with the currently deployed backend. Firestore security
+ // rules only permit this list for an account with the admin custom claim.
+ const limits=[orderBy(documentId()),limit(50)];
+ if(directory.lastProfileDoc)limits.push(startAfter(directory.lastProfileDoc));
+ const snap=await getDocs(query(collection(db,'profiles'),...limits));
+ const entries=snap.docs.map(d=>{
+  const p=d.data();
+  return {uid:d.id,email:p.email||'',displayName:p.displayName||'',
+   hasProfile:true,emailVerified:null,isOwner:false,
+   joinedAt:p.createdAt?.toDate?.()?.toISOString?.()||null,
+   punches:safeNumber(p.punches),lifetimePunches:safeNumber(p.lifetimePunches),
+   rewardsEarned:safeNumber(p.rewardsEarned)};
+ });
+ if(snap.docs.length)directory.lastProfileDoc=snap.docs[snap.docs.length-1];
+ directory.hasMore=snap.docs.length===50;
+ const seen=new Set(directory.members.map(m=>m.uid));
+ for(const entry of entries)if(!seen.has(entry.uid)){
+  directory.members.push(entry);seen.add(entry.uid);
+ }
+ directory.started=true;renderDirectory();
+}
+$('directorySearch').addEventListener('input',renderDirectory);
+$('directoryClear').addEventListener('click',()=>{
+ $('directorySearch').value='';renderDirectory();$('directorySearch').focus();
+});
+$('directoryRefresh').addEventListener('click',()=>{void loadDirectory(true);});
+$('directoryMore').addEventListener('click',()=>{void loadDirectory(false);});
+
 async function loadRewards(){
  const ref=query(collection(db,'rewards'),where('customerId','==',uid()));
  const snap=await getDocs(ref);
