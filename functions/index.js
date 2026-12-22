@@ -86,6 +86,46 @@ exports.ensureProfile=onCall(options,async(request)=>{
   return {success:true};
 });
 
+/**
+ * Staff-only Sweet Club directory.
+ * Firebase Authentication is the signup source of truth, including users
+ * who have not yet verified their email or opened the punch-card dashboard.
+ * Return only the member-facing identity and reward-summary fields; never
+ * return Firebase Auth password hashes, tokens, or provider credentials.
+ * Pagination keeps reads bounded as Sweet Club grows.
+ */
+exports.listSweetClubMembers=onCall(options,async request=>{
+  admin(request);
+  const pageSize=50;
+  const pageToken=request.data?.pageToken;
+  if(pageToken!==undefined&&pageToken!==null
+    &&(typeof pageToken!=='string'||pageToken.length>4096))
+    throw new HttpsError('invalid-argument','Invalid member-directory page token.');
+  const result=await getAuth().listUsers(pageSize,pageToken||undefined);
+  const refs=result.users.map(user=>db.doc('profiles/'+user.uid));
+  const profiles=refs.length?await db.getAll(...refs):[];
+  const safeCount=value=>Number.isSafeInteger(value)&&value>=0?value:0;
+  return {
+    members:result.users.map((user,index)=>{
+      const data=profiles[index]?.exists?profiles[index].data():null;
+      return {
+        uid:user.uid,
+        email:user.email||'',
+        displayName:user.displayName||data?.displayName||'',
+        emailVerified:user.emailVerified===true,
+        isOwner:user.customClaims?.admin===true,
+        joinedAt:user.metadata?.creationTime||null,
+        lastSignInAt:user.metadata?.lastSignInTime||null,
+        hasProfile:!!data,
+        punches:safeCount(data?.punches),
+        lifetimePunches:safeCount(data?.lifetimePunches),
+        rewardsEarned:safeCount(data?.rewardsEarned)
+      };
+    }),
+    nextPageToken:result.pageToken||null
+  };
+});
+
 /** Admin-only exact customer lookup by email address or Firebase Auth UID. */
 exports.searchCustomer=onCall(options,async(request)=>{
   admin(request);
