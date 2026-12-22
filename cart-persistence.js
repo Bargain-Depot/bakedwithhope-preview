@@ -14,6 +14,9 @@
    const category=String(item.category||'').slice(0,80);
    const price=Number(item.price);
    const quantity=Number(item.quantity||1);
+   // Remove old saved 8×8 cake drafts that contain the discontinued
+   // chocolate-writing add-on. Do not silently charge for an unavailable service.
+   if(category==='8×8 Cakes'&&/custom message on cake:|chocolate for writing/i.test(detail))return [];
    if(!name||!Number.isFinite(price)||price<0||price>1000
      ||!Number.isSafeInteger(quantity)||quantity<1||quantity>20)return [];
    return [{name,detail,category,price,quantity}];
