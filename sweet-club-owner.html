@@ -18,6 +18,27 @@ button:hover{filter:brightness(.98)}button:disabled{opacity:.55;cursor:not-allow
 #rewardsList{display:grid;gap:7px;margin:10px 0}#rewardsList label{display:flex;gap:8px;align-items:flex-start;margin:2px 0;border:1px solid var(--line);padding:9px;border-radius:10px;background:white}#rewardsList input{width:auto;margin-top:5px}
 footer{margin-top:35px;color:#816b71;font-size:12px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+
+/* Friendly, private member directory */
+.directory-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:18px 0 10px}
+.directory-tools label{flex:1 1 240px;margin:0}
+.directory-tools input{margin-top:6px}
+.member-stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.member-stat{background:#fff4f8;border:1px solid var(--line);border-radius:14px;padding:9px 14px;min-width:118px}
+.member-stat strong{display:block;font-size:22px;color:#994466}
+.member-stat span{font-size:12px;color:#6d5260}
+.member-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px;margin:18px 0}
+.member-card{min-width:0;border:1px solid #edcbd9;background:#fff9fb;border-radius:16px;padding:16px}
+.member-card h3{font:700 18px 'DM Sans',sans-serif;color:#58303d;margin:0 0 5px;overflow-wrap:anywhere}
+.member-card .member-email{font-size:13px;color:#765561;overflow-wrap:anywhere;margin:3px 0 11px}
+.member-card .member-meta{font-size:12px;color:#70565e;margin:9px 0;line-height:1.7}
+.member-card .member-punches{display:flex;justify-content:space-between;align-items:center;background:#f8e7ed;padding:10px 12px;border-radius:12px;margin:10px 0;font-weight:700}
+.member-card .member-punches strong{font-size:19px;color:#9e4c70}
+.member-pill{display:inline-block;margin:3px 5px 3px 0;padding:3px 9px;font-size:11px;border-radius:100px;border:1px solid #e7c0d1;background:#fff;color:#774356}
+.member-pill.pending{background:#fff5e7;border-color:#eacc9a;color:#805e20}
+.member-card button{width:100%;margin-top:8px}
+#memberDirectoryHint{margin:10px 0;color:#775e68;font-size:13px}
+#directoryMore[hidden],#directoryEmpty[hidden]{display:none!important}
 </style></head><body><main>
 <a href="orders.html#sweetClub">← Back to Baked with Hope</a>
 <header><p class="muted">BAKED WITH HOPE · PRIVATE MANAGEMENT</p><h1>Sweet Club owner tools ♡</h1><p>Verify completed purchases, transfer paper punch cards and mark rewards redeemed. These actions change customer reward balances.</p></header>
@@ -32,7 +53,28 @@ footer{margin-top:35px;color:#816b71;font-size:12px}
 <p id="verificationHint" class="hint hidden">After clicking the link in your email, refresh this page and sign in again. Email verification does not itself grant owner access.</p>
 </section>
 <section id="adminSection" class="hidden">
-<div class="card"><div class="row" style="justify-content:space-between"><h2>Customer lookup</h2><button type="button" class="secondary" id="signOut">Log out</button></div>
+<section class="card" id="memberDirectoryPanel" aria-labelledby="directoryTitle">
+ <div class="row" style="justify-content:space-between">
+  <div><h2 id="directoryTitle">Sweet Club members ♡</h2>
+   <p class="hint">View accounts, check punch balances, and choose a customer to manage their rewards.</p></div>
+  <button type="button" id="directoryRefresh" class="secondary">↻ Refresh</button>
+ </div>
+ <div class="member-stats" aria-live="polite">
+  <div class="member-stat"><strong id="directoryCount">0</strong><span>Accounts loaded</span></div>
+  <div class="member-stat"><strong id="directoryActive">0</strong><span>With punch cards</span></div>
+  <div class="member-stat"><strong id="directoryRewards">0</strong><span>Rewards earned (loaded)</span></div>
+ </div>
+ <div class="directory-tools"><label>Find a member in this list
+  <input type="search" id="directorySearch" placeholder="Search name, email, or account ID" autocomplete="off"></label>
+  <button type="button" id="directoryClear" class="secondary">Clear search</button></div>
+ <p id="memberDirectoryHint" role="status" aria-live="polite">Member directory loads after owner sign-in.</p>
+ <div id="memberDirectory" class="member-directory"></div>
+ <p id="directoryEmpty" class="hint" hidden>No matching members in the accounts loaded so far.</p>
+ <div class="row"><button type="button" id="directoryMore" class="secondary" hidden>Load more members</button></div>
+ <p class="hint">Search only filters loaded accounts. To find any customer by exact email, use Customer lookup below. Member details are private and visible only to authorized owners.</p>
+</section>
+
+<div class="card" id="customerLookupCard"><div class="row" style="justify-content:space-between"><h2>Customer lookup</h2><button type="button" class="secondary" id="signOut">Log out</button></div>
 <p class="hint">Only look up customers who have opted into Sweet Club. Confirm their email against their completed bakery order.</p>
 <form id="searchForm"><label>Customer email or Firebase UID<input id="customerQuery" type="text" required autocomplete="off" placeholder="customer@example.com"></label>
 <button type="submit">Find customer</button></form>
@@ -62,7 +104,7 @@ footer{margin-top:35px;color:#816b71;font-size:12px}
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendEmailVerification,reload} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js';
-import {getFirestore,collection,getDocs,query,where} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {getFirestore,collection,documentId,getDocs,limit,orderBy,query,startAfter,where} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {firebaseConfig,functionsRegion} from './firebase-config.js';
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fn=getFunctions(app,functionsRegion),db=getFirestore(app);
 const $=id=>document.getElementById(id);
