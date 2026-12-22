@@ -362,19 +362,40 @@ async function loadRewards(){
   label.append(input,span);$('rewardsList').append(label);
  });
 }
-$('searchForm').addEventListener('submit',async e=>{
- e.preventDefault();selectedCustomer=null;$('customerResult').classList.add('hidden');status('Searching for customer…');
+async function findCustomer(queryText,showSuccess=true){
+ selectedCustomer=null;$('customerResult').classList.add('hidden');
+ if(showSuccess)status('Finding customer…');
  try{
-  const record=await call('searchCustomer',{query:$('customerQuery').value.trim()});
+  const record=await call('searchCustomer',{query:queryText});
   selectedCustomer=record;
   const p=record.profile||{};
-  $('customerResult').textContent=[record.displayName||'Customer',record.email||'', 'UID: '+record.uid,
-   'Current punches: '+Number(p.punches||0)+' / 10',
-   'Lifetime punches: '+Number(p.lifetimePunches||0),
-   'Rewards earned: '+Number(p.rewardsEarned||0)].join('\n');
-  $('customerResult').style.whiteSpace='pre-wrap';$('customerResult').classList.remove('hidden');
-  await loadRewards();status('Customer found. Verify the identity and purchase before awarding a punch.');
- }catch(e){status('Customer search failed: '+errorText(e),true);}
+  const result=$('customerResult');
+  result.replaceChildren();
+  const heading=mk('h3','',record.displayName||'Sweet Club customer');
+  const email=mk('p','member-email',record.email||'Email unavailable');
+  const uidLine=mk('p','hint','Account ID: '+record.uid);
+  const balance=mk('div','member-punches');
+  balance.append(mk('span','','Current punches'),mk('strong','',safeNumber(p.punches)+'/10'));
+  const more=mk('p','member-meta',
+   'Lifetime punches: '+safeNumber(p.lifetimePunches)+
+   ' · Rewards earned: '+safeNumber(p.rewardsEarned));
+  result.append(heading,email,uidLine,balance,more);
+  result.classList.remove('hidden');
+  await loadRewards();
+  const listed=directory.members.find(m=>m.uid===record.uid);
+  if(listed){
+   Object.assign(listed,{hasProfile:!!record.profile,
+    punches:safeNumber(p.punches),lifetimePunches:safeNumber(p.lifetimePunches),
+    rewardsEarned:safeNumber(p.rewardsEarned)});
+   renderDirectory();
+  }
+  if(showSuccess)status('Customer found. Verify the order before awarding punches.');
+  return true;
+ }catch(error){status('Customer search failed: '+errorText(error),true);return false;}
+}
+$('searchForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ await findCustomer($('customerQuery').value.trim());
 });
 $('completedForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!selected())return;
@@ -383,7 +404,7 @@ $('completedForm').addEventListener('submit',async e=>{
  const b=$('confirmOrder');setBusy(b,true);status('Verifying reward entry…');
  try{const result=await call('confirmCompletedOrder',{customerId:uid(),orderId});
   status(result.alreadyProcessed?'This order was already credited. No additional punch was given.':'One punch awarded. '+(result.rewardsIssued?'A free Signature Pack reward was issued!':''));
-  await $('searchForm').requestSubmit?.(); // Refresh customer profile and rewards.
+  if(await findCustomer($('customerQuery').value.trim(),false))status(result.alreadyProcessed?'This order was already credited; no extra punch was given.':'One punch awarded!'+(result.rewardsIssued?' A free Signature Pack reward was issued.':''));
  }catch(err){status('Punch was not confirmed: '+errorText(err),true);}
  finally{setBusy(b,false);}
 });
@@ -396,7 +417,7 @@ $('transferForm').addEventListener('submit',async e=>{
  try{const r=await call('importPaperCardPunches',{customerId:uid(),punches:amount,reason,transferId});
   status(r.alreadyProcessed?'This card transfer was already recorded. No duplicate punches.':'Paper-card punches transferred.');
   if(!r.alreadyProcessed){$('transferId').value=freshId();$('transferCount').value='';$('transferReason').value='';}
-  $('searchForm').requestSubmit();
+  if(await findCustomer($('customerQuery').value.trim(),false))status(r.alreadyProcessed?'This transfer was already recorded.':'Paper-card punches transferred successfully.');
  }catch(err){status('Transfer was not confirmed; keep the same transfer ID if retrying: '+errorText(err),true);}
  finally{setBusy(b,false);}
 });
