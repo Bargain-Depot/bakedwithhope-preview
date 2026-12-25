@@ -74,6 +74,11 @@ function grantTransaction(tx,profileRef,profileSnapshot,amount,metadata){
   return {punches:grant.punches,rewardsIssued:grant.rewardsIssued};
 }
 
+/* Bakery fulfillment requests remain separate from loyalty point transactions. */
+require('./special-orders').registerSpecialOrders(exports,{
+  onCall,HttpsError,db,FieldValue,admin,options
+});
+
 /** Any signed-in customer can create their own empty profile, never punch credits. */
 exports.ensureProfile=onCall(options,async(request)=>{
   const uid=authenticated(request);
