@@ -41,6 +41,11 @@ if(anchor){
  ' For regular pickups, use the normal checkout above.</p></div></div>'
  ].join('');
  anchor.before(section);
+ // The section is inserted after the page loads, so external #sweetSundays
+ // links need a second anchor scroll once it exists in the document.
+ if(location.hash==='#sweetSundays'){
+  requestAnimationFrame(()=>section.scrollIntoView({block:'start',behavior:'auto'}));
+ }
  const $=id=>document.getElementById(id);
  const form=$('specialForm'),loading=$('specialLoading'),
   summary=$('specialSummary'),submit=$('specialSubmit'),result=$('specialResult');
