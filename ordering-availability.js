@@ -14,14 +14,15 @@ let state={ready:false,open:false,limitReached:false,approvedDates:[],umassAppro
 let requestNumber=0;let retryTimer=null;
 function updateDisplay(){
  const open=state.ready&&state.open;
- document.body.classList.toggle('bwh-sold-out',state.ready&&!open);
+ const specialOpen=window.bwhSpecialAvailability?.requestOpen===true;
+ document.body.classList.toggle('bwh-sold-out',state.ready&&!open&&!specialOpen);
  document.body.classList.toggle('bwh-orders-open',open);
  document.body.classList.toggle('bwh-status-ready',state.ready);
  status.classList.toggle('bwh-status-loading',!state.ready);
  status.classList.toggle('bwh-status-open',open);
  status.classList.toggle('bwh-status-sold-out',!open&&state.ready);
- document.getElementById('bwhStatusHeading').textContent=!state.ready?'Checking ordering availability…':open?'Treats are available to order ♡':'Treat ordering is closed ♡';
- document.getElementById('bwhStatusMessage').textContent=!state.ready?'We couldn’t confirm availability yet. Please try again shortly; this does not mean the treats are sold out. Checkout stays paused until verification.':open?'Tina is accepting orders. Choose from her approved pickup dates and timeframes when checkout is enabled.':(state.statusMessage||'Treat ordering is paused.')+' T-shirts are still available to order; Tina will arrange pickup once they arrive.';
+ document.getElementById('bwhStatusHeading').textContent=!state.ready?'Checking ordering availability…':open?'Treats are available to order ♡':specialOpen?'Special treat requests are open ♡':'Treat ordering is closed ♡';
+ document.getElementById('bwhStatusMessage').textContent=!state.ready?'We couldn’t confirm pickup availability yet. Check the request options below if Sweet Sundays is enabled.':open?'Tina is accepting pickup orders. Choose from approved pickup dates and times.':specialOpen?'Regular pickup checkout is closed. You can still build a bag and request Sweet Sundays delivery or a squeeze-in pickup below; both require owner approval.':(state.statusMessage||'Treat ordering is paused.')+' T-shirts are still available to order; Tina will arrange pickup once they arrive.';
  const nodes=document.querySelectorAll('.ux-option,.ux-product,.ux-drink-card,.ux-drink-option,.ux-featured-image,.sodacard');
  nodes.forEach(el=>{if(!el.classList.contains('bwh-stock-item'))el.classList.add('bwh-stock-item');});
  const available=window.bwhOrderAvailability;
@@ -64,18 +65,20 @@ async function load(){
 }
 document.addEventListener('click',event=>{
  if(!state.ready||state.open)return;
+ const specialOpen=window.bwhSpecialAvailability?.requestOpen===true;
  const target=event.target;
  const builderAction=target.closest('[data-ux-plus],[data-ux-action="add"],[data-ux-action="next"],[data-ux-size],[data-ux-drink]');
  const checkoutAction=target.closest('#previewCheckout,#checkout');
  const isShirtBuilder=(typeof category!=='undefined'&&category==='T-Shirts');
  const cart=window.bwhReadCart?.()||[];
  const shirtsOnly=cart.length>0&&cart.every(i=>i.category==='T-Shirts'||/baked with hope t-shirt/i.test(String(i.name||'')));
- if((builderAction&&!isShirtBuilder)||(checkoutAction&&!shirtsOnly)){
+ if((builderAction&&!isShirtBuilder&&!specialOpen)||(checkoutAction&&!shirtsOnly&&!specialOpen)){
   event.preventDefault();event.stopImmediatePropagation();status.scrollIntoView({behavior:'smooth',block:'center'});
  }
 },true);
 new MutationObserver(()=>{document.querySelectorAll('.ux-option,.ux-product,.ux-drink-card,.ux-drink-option,.sodacard').forEach(el=>el.classList.add('bwh-stock-item'))}).observe(document.getElementById('builder'),{childList:true,subtree:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 window.addEventListener('focus',()=>{load()});
+window.addEventListener('bwh:special-availability',render);
 load();
 })();
