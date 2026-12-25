@@ -48,6 +48,7 @@ if(anchor){
  const price=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n||0));
  const cart=()=>window.bwhReadCart?.()||[];
  const subtotal=()=>cart().reduce((sum,x)=>sum+Number(x.price||0)*Number(x.quantity||1),0);
+ const hasShirt=()=>cart().some(x=>x.category==='T-Shirts'||/t-shirt/i.test(String(x.name||'')));
  const noDeliveryItem=()=>cart().some(x=>x.category==='Dirty Sodas'||x.category==='T-Shirts'
    ||/dirty soda|t-shirt/i.test(String(x.name||'')));
  function today(){
@@ -107,13 +108,15 @@ if(anchor){
   summary.replaceChildren(bagList,total);
   if(delivery&&noDeliveryItem()){
    summary.append(document.createTextNode('Remove dirty sodas and shirts from your bag for delivery.'));
+  }else if(hasShirt()){
+   summary.append(document.createTextNode('Shirts must be ordered through the regular checkout, not squeeze-in requests.'));
   }
   if(delivery&&amount<config.deliveryMinimum){
    const notice=document.createElement('p');
    notice.textContent='Add '+price(config.deliveryMinimum-amount)+' more treats to meet the delivery minimum.';
    summary.append(notice);
   }
-  submit.disabled=busy||done||!cart().length||
+  submit.disabled=busy||done||!cart().length||hasShirt()||
    (delivery&&(noDeliveryItem()||amount<config.deliveryMinimum));
   submit.textContent=delivery?'Request a delivery spot ♡':'Request a squeeze-in pickup ♡';
  }
@@ -147,7 +150,8 @@ if(anchor){
   event.preventDefault();
   if(busy||done||!form.reportValidity())return;
   const type=activeType();
-  if(!cart().length||(type==='delivery'&&(noDeliveryItem()||subtotal()<config.deliveryMinimum))){
+  if(!cart().length||hasShirt()||
+   (type==='delivery'&&(noDeliveryItem()||subtotal()<config.deliveryMinimum))){
    result.textContent='Please review your bag first.';return;
   }
   let id;
