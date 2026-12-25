@@ -100,9 +100,10 @@ const drawerTrigger=document.getElementById('previewCheckout');
 function syncCheckoutButtons(){
  const a=window.bwhOrderAvailability||{};
  const enabled=shirtOnly()||(a.ready===true&&a.open===true);
+ const specialOpen=window.bwhSpecialAvailability?.requestOpen===true;
  [trigger,drawerTrigger].filter(Boolean).forEach(button=>{
-  button.disabled=!enabled;
-  button.textContent=enabled?'Checkout →':a.ready?'Sold Out ♡':'Checking availability…';
+  button.disabled=!enabled&&!specialOpen;
+  button.textContent=enabled?'Checkout →':specialOpen?'Request delivery / squeeze-in ♡':a.ready?'Sold Out ♡':'Checking availability…';
  });
 }
 drawerTrigger?.addEventListener('click',()=>{
@@ -129,7 +130,12 @@ function refreshTimes(){
 }
 loc.addEventListener('change',()=>{if(syncSodaPickup()&&loc.value==='umass'){loc.value='regular'}refreshDates()});date.addEventListener('change',refreshTimes);
 trigger.addEventListener('click',()=>{
- const a=current();if(!shirtOnly()&&(a.ready!==true||a.open!==true))return;
+ const a=current();
+ if(!shirtOnly()&&(a.ready!==true||a.open!==true)){
+  if(window.bwhSpecialAvailability?.requestOpen===true)
+   document.getElementById('sweetSundays')?.scrollIntoView({behavior:'smooth',block:'start'});
+  return;
+ }
  const items=window.bwhReadCart();
  if(!items.length){result.textContent='Add a treat to your bag first.';section.hidden=false;section.scrollIntoView({behavior:'smooth'});return;}
  syncSodaPickup();
@@ -142,10 +148,10 @@ trigger.addEventListener('click',()=>{
 document.getElementById('bwhTestClose').addEventListener('click',()=>{if(!sending)section.hidden=true;});
 document.getElementById('bwhCheckoutAddMore').addEventListener('click',()=>{if(sending)return;section.hidden=true;(document.getElementById('tabs')||document.getElementById('builder'))?.scrollIntoView({behavior:'smooth',block:'start'});});
 window.addEventListener('bwh:availability',()=>{
- const a=current(),ready=shirtOnly()||(a.ready===true&&a.open===true);
  syncCheckoutButtons();
  if(!section.hidden)refreshDates();
 });
+window.addEventListener('bwh:special-availability',syncCheckoutButtons);
 async function send(data){
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000);
  try{
