@@ -1,5 +1,5 @@
 /* Baked with Hope — Sweet Sundays and squeeze-in request UI */
-.bwh-special-section{background:linear-gradient(135deg,#fff4f6,#fbe2ec);padding:70px 20px;color:#583740}
+.bwh-special-section{scroll-margin-top:110px;background:linear-gradient(135deg,#fff4f6,#fbe2ec);padding:70px 20px;color:#583740}
 .bwh-special-shell{max-width:1050px;margin:auto;display:grid;grid-template-columns:minmax(220px,.85fr) minmax(320px,1.15fr);align-items:start;gap:36px}
 .bwh-special-intro h2{font:normal clamp(36px,5vw,57px)/1.08 'DM Serif Display',serif;color:#b4597f;margin:12px 0 22px}
 .bwh-special-intro p{font-size:16px;line-height:1.7;color:#745360}
