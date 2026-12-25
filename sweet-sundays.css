@@ -1,0 +1,32 @@
+/* Baked with Hope — Sweet Sundays and squeeze-in request UI */
+.bwh-special-section{background:linear-gradient(135deg,#fff4f6,#fbe2ec);padding:70px 20px;color:#583740}
+.bwh-special-shell{max-width:1050px;margin:auto;display:grid;grid-template-columns:minmax(220px,.85fr) minmax(320px,1.15fr);align-items:start;gap:36px}
+.bwh-special-intro h2{font:normal clamp(36px,5vw,57px)/1.08 'DM Serif Display',serif;color:#b4597f;margin:12px 0 22px}
+.bwh-special-intro p{font-size:16px;line-height:1.7;color:#745360}
+.bwh-special-eyebrow{font-size:12px;letter-spacing:.18em;font-weight:800;color:#96506b}
+.bwh-special-card{background:#fffdfb;border:2px solid #e9b4c9;border-radius:24px;padding:25px;box-shadow:8px 8px 0 #f4c7d9}
+.bwh-special-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.bwh-special-grid label{display:block;font-size:13px;font-weight:700}
+.bwh-special-grid input,.bwh-special-grid select,.bwh-special-grid textarea{display:block;width:100%;min-width:0;padding:11px;border-radius:12px;border:1px solid #ddb7c9;background:#fff;color:#51393e;font:inherit;margin-top:7px}
+.bwh-special-wide{grid-column:1/-1}
+.bwh-special-type{display:flex;flex-wrap:wrap;gap:10px 22px;border:0;padding:0;margin:0 0 17px}
+.bwh-special-type legend{font-weight:800;font-size:14px;margin-bottom:10px}
+.bwh-special-type label{font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px}
+.bwh-special-note{background:#fff2f7;border-radius:12px;padding:12px;font-size:13px;line-height:1.55}
+.bwh-special-summary{padding:16px;border-radius:13px;margin:18px 0;background:#faf0f3;font-size:13px;line-height:1.65}
+.bwh-special-summary strong{display:block;font-size:16px;margin-top:6px}
+.bwh-special-consent{display:flex;align-items:start;gap:10px;font-size:12px;line-height:1.55;margin:14px 0}
+.bwh-special-consent input{margin-top:4px}
+.bwh-special-submit{border:0;border-radius:100px;background:#a64d77;color:#fff;font-weight:800;width:100%;padding:14px 20px;font-size:14px}
+.bwh-special-submit:disabled{opacity:.55;cursor:not-allowed}
+.bwh-special-result{font-size:13px;line-height:1.6;font-weight:650;overflow-wrap:anywhere}
+.bwh-special-footnote{font-size:12px;color:#765b64;line-height:1.65;margin-top:18px}
+.bwh-owner-special-card{background:#fffdf9;border:2px solid #e6bfd0;border-radius:16px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.bwh-owner-special-card p{font-size:13px;margin:8px 0}
+.bwh-owner-special-card button{margin:5px 5px 5px 0}
+.bwh-owner-special-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+.bwh-owner-special-settings label{font-size:13px}
+.bwh-owner-special-settings input,.bwh-owner-special-settings select{display:block;width:100%;margin-top:5px}
+.bwh-owner-special-status{font-size:13px;line-height:1.5;margin:12px 0}
+@media(max-width:760px){.bwh-special-shell{grid-template-columns:1fr}.bwh-special-section{padding:45px 17px}.bwh-special-card{padding:17px}}
+@media(max-width:460px){.bwh-special-grid{grid-template-columns:1fr}.bwh-special-wide{grid-column:auto}}
