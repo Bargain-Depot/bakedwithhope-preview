@@ -27,7 +27,7 @@ const iso=/^\d{4}-\d{2}-\d{2}$/;
 function bad(HttpsError,msg){throw new HttpsError('invalid-argument',msg)}
 function asMoney(value,min=0,max=1000){
  return typeof value==='number'&&Number.isFinite(value)
-  &&value>=min&&value<=max&&Math.round(value*100)===value*100;
+  &&value>=min&&value<=max&&Math.abs(Math.round(value*100)-value*100)<1e-6;
 }
 function cleanString(value,max){
  return typeof value==='string'?value.trim().slice(0,max):'';
