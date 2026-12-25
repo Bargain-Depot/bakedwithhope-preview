@@ -111,10 +111,23 @@ function registerSpecialOrders(exports,env){
   const snap=await settingsRef.get();
   return snap.exists?{...DEFAULT,...snap.data()}:DEFAULT;
  };
+ // The public website needs only display/eligibility values.
+ // Do not expose staff UIDs or Firestore timestamps stored in the settings doc.
+ const publicSettings=cfg=>({
+  deliveryEnabled:cfg.deliveryEnabled===true,
+  squeezeEnabled:cfg.squeezeEnabled===true,
+  deliveryMinimum:cfg.deliveryMinimum,
+  deliveryCapacity:cfg.deliveryCapacity,
+  squeezeFee:cfg.squeezeFee,
+  startHour:cfg.startHour,
+  endHour:cfg.endHour,
+  blockedDates:Array.isArray(cfg.blockedDates)?cfg.blockedDates:[],
+  cities:cfg.cities
+ });
  function checkAdmin(request){return admin(request)}
  exports.getSpecialOrderSettings=onCall(options,async()=>{
   const cfg=await loadSettings();
-  return {settings:cfg};
+  return {settings:publicSettings(cfg)};
  });
  exports.saveSpecialOrderSettings=onCall(options,async request=>{
   const staff=checkAdmin(request);
@@ -216,6 +229,8 @@ function registerSpecialOrders(exports,env){
    const oldStatus=d.status;
    if(action==='approve'){
     if(oldStatus==='approved'||oldStatus==='completed')return {status:oldStatus,alreadyProcessed:true};
+    if(!withinEightWeeks(d.date))
+     throw new HttpsError('failed-precondition','The requested date has passed or is outside the available window.');
     if(oldStatus!=='pending')throw new HttpsError('failed-precondition','Only pending requests can be approved.');
     if(d.type==='delivery'){
      if(config.blockedDates?.includes(d.date))throw new HttpsError('failed-precondition','That date is now blocked.');
