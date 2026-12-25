@@ -30,3 +30,6 @@
 .bwh-owner-special-status{font-size:13px;line-height:1.5;margin:12px 0}
 @media(max-width:760px){.bwh-special-shell{grid-template-columns:1fr}.bwh-special-section{padding:45px 17px}.bwh-special-card{padding:17px}}
 @media(max-width:460px){.bwh-special-grid{grid-template-columns:1fr}.bwh-special-wide{grid-column:auto}}
+
+/* Explicit hidden wins over layout display styles. */
+.bwh-special-section [hidden],#bwhSpecialAdmin[hidden]{display:none!important}
