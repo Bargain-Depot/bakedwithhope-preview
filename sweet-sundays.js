@@ -135,6 +135,10 @@ if(anchor){
    Object.entries(config.cities||{}).filter(([,v])=>v.enabled).forEach(([name,v])=>
     city.add(new Option(name+' · +'+price(v.fee),name)));
    loadDates();form.hidden=false;loading.hidden=true;render();
+   window.bwhSpecialAvailability={
+    requestOpen:true,deliveryOpen:!!config.deliveryEnabled,squeezeOpen:!!config.squeezeEnabled
+   };
+   window.dispatchEvent(new Event('bwh:special-availability'));
   }catch(error){
    loading.textContent='Delivery requests are not available online at the moment. Please contact Baked with Hope directly. Regular pickup checkout still works.';
   }
