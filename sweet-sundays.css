@@ -73,3 +73,21 @@
 .bwh-owner-special-settings .bwh-owner-special-card{padding:12px}
 @media(max-width:760px){.bwh-special-intro{position:static}.bwh-special-shell{grid-template-columns:1fr}.bwh-special-card{padding:20px}}
 @media(max-width:460px){.bwh-special-type{grid-template-columns:1fr}.bwh-owner-request-details{grid-template-columns:1fr}}
+
+/* Focused ordering modes: customers see only the relevant checkout flow. */
+.bwh-change-method{display:inline-flex;align-items:center;color:#a34d75;font-size:13px;font-weight:800;text-decoration:none;margin-bottom:13px}
+.bwh-change-method:hover{text-decoration:underline}
+body[data-fulfillment="pickup"] #sweetSundays{display:none!important}
+body[data-fulfillment="delivery"] #checkout,
+body[data-fulfillment="squeeze"] #checkout{display:none!important}
+body[data-fulfillment="delivery"] .cart .hint,
+body[data-fulfillment="squeeze"] .cart .hint{display:none}
+body[data-fulfillment="delivery"] #sweetSundays,
+body[data-fulfillment="squeeze"] #sweetSundays{display:block}
+body[data-fulfillment="delivery"] .bwh-special-type,
+body[data-fulfillment="squeeze"] .bwh-special-type{display:none!important}
+body[data-fulfillment="delivery"] .shop-intro,
+body[data-fulfillment="squeeze"] .shop-intro{display:none}
+body[data-fulfillment="delivery"] .bwh-special-intro .bwh-special-note,
+body[data-fulfillment="squeeze"] .bwh-special-intro .bwh-special-note{font-size:13px}
+body[data-fulfillment="squeeze"] .bwh-special-intro>p{max-width:470px}
