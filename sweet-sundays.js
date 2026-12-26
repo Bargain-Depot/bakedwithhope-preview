@@ -14,14 +14,14 @@ if(anchor){
  section.innerHTML=[
  '<div class="bwh-special-shell"><div class="bwh-special-intro">',
  '<span class="bwh-special-eyebrow">BAKED WITH HOPE ♡</span><h2>Sweet Sundays 🎀</h2>',
- '<p>Treats delivered to your door! Choose your city and request a spot. All deliveries and squeeze-in pickups need owner approval.</p>',
+ '<p>Fresh treats, delivered on Sundays. Choose your treats, check the delivery fee, then send a request for approval.</p><div class="bwh-special-note"><strong>How it works</strong><p>1. Add treats to your bag above.</p><p>2. Choose delivery or a squeeze-in pickup below.</p><p>3. Tina confirms your spot and payment details.</p></div>',
  '</div><div class="bwh-special-card">',
  '<p id="specialLoading" role="status" aria-live="polite">Checking delivery availability…</p>',
  '<form id="specialForm" hidden>',
- '<fieldset class="bwh-special-type"><legend>How can we help?</legend>',
+ '<fieldset class="bwh-special-type"><legend>1. Choose your service</legend>',
  '<label><input type="radio" name="requestType" value="delivery" checked> Sweet Sundays delivery</label>',
  '<label><input type="radio" name="requestType" value="squeeze"> Squeeze-in pickup</label></fieldset>',
- '<p class="bwh-special-note" id="specialTerms"></p><div class="bwh-special-grid">',
+ '<p class="bwh-special-note" id="specialTerms"></p><h3 style="margin:22px 0 12px;font-size:21px">2. Your details</h3><div class="bwh-special-grid">',
  '<label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>',
  '<label>Email<input name="email" type="email" autocomplete="email" required></label>',
  '<label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40" required></label>',
@@ -31,7 +31,7 @@ if(anchor){
  '<label id="specialSqueezeDateLabel" hidden>Preferred squeeze-in pickup date<input name="squeezeDate" id="specialSqueezeDate" type="date"></label>',
  '<label id="specialTimeLabel" hidden>Preferred pickup time<input name="requestedTime" maxlength="60" placeholder="e.g. 3:30 PM"></label>',
  '<label class="bwh-special-wide">Special instructions (optional)<textarea name="notes" rows="2" maxlength="600" placeholder="Anything we should know?"></textarea></label>',
- '</div><div class="bwh-special-summary" id="specialSummary" aria-live="polite"></div>',
+ '</div><h3 style="margin:24px 0 10px;font-size:21px">3. Review your estimate</h3><div class="bwh-special-summary" id="specialSummary" aria-live="polite"></div>',
  '<label class="bwh-special-consent"><input name="agree" type="checkbox" required>',
  ' I understand this is a request, not a confirmed order, pickup, or delivery reservation. The bakery will confirm availability and payment instructions.</label>',
  '<button type="submit" class="bwh-special-submit" id="specialSubmit">Request a delivery spot ♡</button>',
@@ -110,7 +110,8 @@ if(anchor){
   total.textContent='Treats '+price(amount)+' + '+
    (delivery&&!city?'delivery fee (select city)':(delivery?'delivery':'squeeze-in')+' fee '+price(fee))+
    ' = '+price(amount+fee)+' estimated';
-  summary.replaceChildren(bagList,total);
+  const caption=document.createElement('span');caption.textContent='Your selected treats';caption.style.fontWeight='800';
+  summary.replaceChildren(caption,bagList,total);
   if(delivery&&noDeliveryItem()){
    summary.append(document.createTextNode('Remove dirty sodas and shirts from your bag for delivery.'));
   }else if(hasShirt()){
@@ -132,7 +133,7 @@ if(anchor){
    const response=await call('getSpecialOrderSettings',{});
    config=response.settings;
    if(!config||!enabledTypes().length){
-    loading.textContent='Sweet Sundays and squeeze-in requests are not open right now. Check back soon.';
+    loading.textContent='Sweet Sundays and squeeze-in requests are currently closed. You can still browse treats and use regular pickup checkout when available.';
     return;
    }
    for(const radio of form.querySelectorAll('input[name="requestType"]')){
