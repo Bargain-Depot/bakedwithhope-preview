@@ -7,6 +7,9 @@ import {firebaseConfig,functionsRegion} from './firebase-config.js';
 const app=getApps().length?getApp():initializeApp(firebaseConfig);
 const fn=getFunctions(app,functionsRegion);
 const call=(name,data)=>httpsCallable(fn,name)(data).then(x=>x.data);
+const fulfillment=new URLSearchParams(location.search).get('fulfillment');
+const selectedMode=['pickup','delivery','squeeze'].includes(fulfillment)?fulfillment:'pickup';
+document.body.dataset.fulfillment=selectedMode;
 const anchor=document.querySelector('#sweetClub');
 if(anchor){
  const section=document.createElement('section');
@@ -41,6 +44,21 @@ if(anchor){
  ' For regular pickups, use the normal checkout above.</p></div></div>'
  ].join('');
  anchor.before(section);
+ const modeLink=document.createElement('a');modeLink.href='order-method.html';modeLink.className='bwh-change-method';modeLink.textContent='← Change ordering method';
+ section.querySelector('.bwh-special-intro').prepend(modeLink);
+ const sectionTitle=section.querySelector('.bwh-special-intro h2');
+ if(selectedMode==='squeeze')sectionTitle.textContent='Squeeze-in pickup ♡';
+ if(selectedMode==='pickup')section.hidden=true;
+ if(selectedMode!=='pickup'){
+  const menuHeading=document.querySelector('#order .sectionhead');
+  if(menuHeading){const link=document.createElement('a');link.href='order-method.html';link.className='bwh-change-method';link.textContent='← Change ordering method';menuHeading.prepend(link);
+   const h=menuHeading.querySelector('h2');if(h)h.textContent=selectedMode==='delivery'?'Choose your delivery treats':'Choose treats for your squeeze-in request';
+   const p=menuHeading.querySelector('p');if(p)p.textContent='Add treats to your bag, then complete your request below. Nothing is confirmed until Tina approves it.';
+  }
+ }
+ if(selectedMode==='pickup'){
+  const menuHeading=document.querySelector('#order .sectionhead');if(menuHeading){const link=document.createElement('a');link.href='order-method.html';link.className='bwh-change-method';link.textContent='← Change ordering method';menuHeading.prepend(link);}
+ }
  // The section is inserted after the page loads, so external #sweetSundays
  // links need a second anchor scroll once it exists in the document.
  if(location.hash==='#sweetSundays'){
@@ -139,7 +157,13 @@ if(anchor){
    for(const radio of form.querySelectorAll('input[name="requestType"]')){
     radio.disabled=!enabledTypes().includes(radio.value);
    }
-   form.elements.requestType.value=enabledTypes()[0];
+   if(selectedMode==='pickup'){section.hidden=true;return;}
+   if(!enabledTypes().includes(selectedMode)){
+    loading.textContent=(selectedMode==='delivery'?'Sunday delivery':'Squeeze-in pickup')+' requests are currently closed. Choose another ordering method.';
+    section.hidden=false;return;
+   }
+   form.elements.requestType.value=selectedMode;
+   form.querySelector('.bwh-special-type').hidden=true;
    const city=$('specialCity');city.replaceChildren(new Option('Choose a city',''));
    Object.entries(config.cities||{}).filter(([,v])=>v.enabled).forEach(([name,v])=>
     city.add(new Option(name+' · +'+price(v.fee),name)));
@@ -149,7 +173,7 @@ if(anchor){
    };
    window.dispatchEvent(new Event('bwh:special-availability'));
   }catch(error){
-   loading.textContent='Delivery requests are not available online at the moment. Please contact Baked with Hope directly. Regular pickup checkout still works.';
+   loading.textContent='Special requests are temporarily unavailable online. Please contact Baked with Hope or choose another ordering method.';
   }
  }
  form.addEventListener('submit',async event=>{
