@@ -101,9 +101,10 @@ function syncCheckoutButtons(){
  const a=window.bwhOrderAvailability||{};
  const enabled=shirtOnly()||(a.ready===true&&a.open===true);
  const specialOpen=window.bwhSpecialAvailability?.requestOpen===true;
+ const specialMode=['delivery','squeeze'].includes(new URLSearchParams(location.search).get('fulfillment'));
  [trigger,drawerTrigger].filter(Boolean).forEach(button=>{
-  button.disabled=!enabled&&!specialOpen;
-  button.textContent=enabled?'Checkout →':specialOpen?'Request delivery / squeeze-in ♡':a.ready?'Sold Out ♡':'Checking availability…';
+  button.disabled=specialMode?!specialOpen:!enabled&&!specialOpen;
+  button.textContent=specialMode?(new URLSearchParams(location.search).get('fulfillment')==='delivery'?'Continue to Sunday delivery details →':'Continue to squeeze-in details →'):enabled?'Checkout →':specialOpen?'Request delivery / squeeze-in ♡':a.ready?'Sold Out ♡':'Checking availability…';
  });
 }
 drawerTrigger?.addEventListener('click',()=>{
@@ -130,6 +131,12 @@ function refreshTimes(){
 }
 loc.addEventListener('change',()=>{if(syncSodaPickup()&&loc.value==='umass'){loc.value='regular'}refreshDates()});date.addEventListener('change',refreshTimes);
 trigger.addEventListener('click',()=>{
+ const specialMode=new URLSearchParams(location.search).get('fulfillment');
+ if(specialMode==='delivery'||specialMode==='squeeze'){
+  const destination=document.getElementById('specialForm')?.hidden?document.getElementById('sweetSundays'):document.getElementById('specialForm');
+  destination?.scrollIntoView({behavior:'smooth',block:'start'});
+  return;
+ }
  const a=current();
  if(!shirtOnly()&&(a.ready!==true||a.open!==true)){
   if(window.bwhSpecialAvailability?.requestOpen===true)
