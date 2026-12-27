@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt=n=>'$'+Number(n).toFixed(2);
-const cats=['Mini Cakes','8×8 Cakes','Cookie Bars','Sweet Bundles','Build Your Own Treat Box','Dirty Sodas','T-Shirts'];
+const cats=['Mini Cakes','8×8 Cakes','Cookie Bars','Sweet Bundles','Build Your Own Treat Box','Dirty Sodas','Jellycat Cakes','T-Shirts'];
 const mini=[{count:1,name:'Single Mini',price:5.5},{count:2,name:'Duo Pack',price:11},{count:4,name:'Signature Pack',price:20},{count:6,name:'Family Pack',price:29},{count:8,name:'Sampler Box',price:38},{count:12,name:'Celebration Box',price:54}];
 const bars=[{count:1,name:'Single Bar',price:4},{count:2,name:'Two Bars',price:8},{count:4,name:'Four Bars',price:16},{count:6,name:'Six Bars',price:24}];
 const mixed=[{count:4,name:'4 Treats',price:18},{count:6,name:'6 Treats',price:26},{count:8,name:'8 Treats',price:34},{count:12,name:'12 Treats',price:49}];
@@ -17,6 +17,7 @@ const categoryInfo={
 'Sweet Bundles':['🎀','Sweet bundles','A little cake, a little cookie bar, a lot of joy.'],
 'Build Your Own Treat Box':['✧','Mix & match','Make one box with mini cakes and cookie bars.'],
 'Dirty Sodas':['🥤','Dirty sodas','Three flavors · 16 oz · $3 each.'],
+'Jellycat Cakes':['🍓','Jellycat cakes','Our signature strawberry-topped smiley cake, made just as pictured. $40 each · fixed design.'],
 'T-Shirts':['♡','Baked with Hope tees','Wear the hope. Pick your shirt color, lettering and size.']
 };
 const shirtCombos=[{shirt:'Black',print:'Pink'},{shirt:'Black',print:'White'},{shirt:'White',print:'Pink'},{shirt:'White',print:'Black'}];
@@ -27,6 +28,7 @@ function shirtPhoto(index,extraClass,variant){
 }
 const shirtSizes=['XS','Small','Medium','Large','XL'];
 const state={shirtCombo:0,shirtSize:'Small',shirtQty:1,category:cats.includes(category)?category:'Mini Cakes',stage:0,size:4,bundle:0,picks:{},tres:{},filter:'all',drink:0,drinkSize:'16 oz',addons:[],occasion:'',packaging:'none',ribbon:'',card:'',message:'',notes:'',topper:false,topperColor:'',glitter:false,glitterColor:''};
+const isJellycat=()=>state.category==='Jellycat Cakes';
 const choiceSet=()=>state.category==='Mini Cakes'?mini:state.category==='Cookie Bars'?bars:state.category==='Build Your Own Treat Box'?mixed:state.category==='8×8 Cakes'?[{count:1,name:'8×8 Celebration Cake',price:35}]:bundles;
 const chosen=()=>state.category==='Sweet Bundles'?bundles[state.bundle]:choiceSet().find(v=>v.count===state.size)||choiceSet()[0];
 const numberSelected=()=>Object.values(state.picks).reduce((a,n)=>a+n,0);
@@ -34,15 +36,15 @@ const selectedType=type=>catalog.filter(p=>p.type===type).reduce((a,p)=>a+(state
 const limit=()=>state.category==='8×8 Cakes'?1:state.category==='Sweet Bundles'?chosen().cakes+chosen().bars:chosen().count;
 const full=()=>state.category==='8×8 Cakes';
 const isMixed=()=>['Sweet Bundles','Build Your Own Treat Box'].includes(state.category);
-const hasFlavors=()=>state.category!=='Dirty Sodas';
+const hasFlavors=()=>state.category!=='Dirty Sodas'&&!isJellycat();
 const miniTres=()=>Object.entries(state.tres).reduce((sum,[id,count])=>sum+Math.min(Number(count)||0,state.picks[id]||0)*(full()?4:1),0);
 const selectedCaramel=()=>full()&&state.picks.caramel?4:0;
 const seasonalCost=()=>Number(state.picks['cinnamon-roll']||0);
 const packagingCharge=()=>state.packaging==='ribbon'?2:state.packaging==='card'?full()?2:3:0;
 const eventCharge=()=>packagingCharge()+(full()&&state.topper?2:0)+(full()&&state.glitter?2:0);
 const sodaBase=()=>3;
-const baseCost=()=>state.category==='T-Shirts'?25*state.shirtQty:state.category==='Dirty Sodas'?sodaBase():full()?35:chosen().price;
-const totalCost=()=>state.category==='T-Shirts'?baseCost():baseCost()+seasonalCost()+((state.category==='Build Your Own Treat Box'||state.category==='Cookie Bars'||state.category==='Dirty Sodas')?0:miniTres()+selectedCaramel())+(full()||state.category==='Mini Cakes'||state.category==='Cookie Bars'?eventCharge():0);
+const baseCost=()=>isJellycat()?40:state.category==='T-Shirts'?25*state.shirtQty:state.category==='Dirty Sodas'?sodaBase():full()?35:chosen().price;
+const totalCost=()=>isJellycat()?40:state.category==='T-Shirts'?baseCost():baseCost()+seasonalCost()+((state.category==='Build Your Own Treat Box'||state.category==='Cookie Bars'||state.category==='Dirty Sodas')?0:miniTres()+selectedCaramel())+(full()||state.category==='Mini Cakes'||state.category==='Cookie Bars'?eventCharge():0);
 const complete=()=>{
  if(state.category==='T-Shirts')return shirtSizes.includes(state.shirtSize)&&state.shirtQty>=1&&state.shirtQty<=20;
  if(!hasFlavors())return true;
@@ -65,7 +67,7 @@ function reset(){
  state.bundle=0;state.drink=0;state.drinkSize='16 oz';state.addons=[];
  state.occasion='';state.packaging='none';state.ribbon='';state.card='';state.message='';state.notes='';state.topper=false;state.topperColor='';state.glitter=false;state.glitterColor='';
 }
-const stageLabels=()=>state.category==='T-Shirts'?['Choose your design','Size & quantity','Review']:state.category==='Dirty Sodas'?['Pick a flavor','Your drink','Review']:full()?['Your cake','Choose flavor','Review']:['Choose a box','Pick flavors','Review'];
+const stageLabels=()=>isJellycat()?['Your Jellycat cake']:state.category==='T-Shirts'?['Choose your design','Size & quantity','Review']:state.category==='Dirty Sodas'?['Pick a flavor','Your drink','Review']:full()?['Your cake','Choose flavor','Review']:['Choose a box','Pick flavors','Review'];
 const heading=()=>categoryInfo[state.category];
 function navigate(cat){
  if(!cats.includes(cat))return;
@@ -146,6 +148,11 @@ function reviewStage(){
 function render(){
  const root=$('builder');if(!root)return;
  nav();
+ if(isJellycat()){
+  root.innerHTML='<div class="ux-builder"><div class="ux-builder-heading"><span class="ux-micro">THE SWEET SHOP · 🍓</span><h2>Jellycat Cake ♡</h2><p>Our adorable strawberry-topped smiley cake, finished with soft cream swirls. One signature design, just as pictured — no flavor or decoration customization.</p></div><div class="ux-jellycat-showcase"><div class="ux-jellycat-visual" role="img" aria-label="Jellycat-style strawberry cake with a smiley face">🍓♡</div><div><span class="ux-micro">SIGNATURE CAKE · FIXED DESIGN</span><h3>Jellycat Cake</h3><p>Strawberries, fluffy frosting and the sweetest little smile. Sold as one complete cake.</p><strong>$40.00 each</strong></div></div><div class="ux-footer"><div class="ux-estimate"><small>PRICE PER CAKE</small><strong>$40.00</strong></div><div class="ux-buttons"><button type="button" class="ux-next" data-ux-jellycat-add>Add Jellycat Cake to my bag ♡</button></div></div></div>';
+  root.querySelector('[data-ux-jellycat-add]').addEventListener('click',()=>{bag.push({name:'Jellycat Cake',detail:'Signature strawberry-topped smiley cake · fixed design (no customization)',price:40,quantity:1,category:'Jellycat Cakes'});renderBag();document.querySelector('.shop-header .bagbtn')?.click();});
+  return;
+ }
  const [icon,title,description]=heading();
  const content=state.stage===0?sizeStage():state.stage===1?flavorStage():reviewStage();
  const canContinue=state.stage===1?complete():true;
