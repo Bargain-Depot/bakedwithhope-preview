@@ -91,3 +91,12 @@ body[data-fulfillment="squeeze"] .shop-intro{display:none}
 body[data-fulfillment="delivery"] .bwh-special-intro .bwh-special-note,
 body[data-fulfillment="squeeze"] .bwh-special-intro .bwh-special-note{font-size:13px}
 body[data-fulfillment="squeeze"] .bwh-special-intro>p{max-width:470px}
+
+/* Special requests must never display the regular pickup calendar or checkout. */
+body[data-fulfillment="delivery"] #bwhTestCheckout,
+body[data-fulfillment="squeeze"] #bwhTestCheckout,
+body[data-fulfillment="delivery"] #bwhPickupDateField,
+body[data-fulfillment="squeeze"] #bwhPickupDateField,
+body[data-fulfillment="delivery"] .bwh-mini-calendar,
+body[data-fulfillment="squeeze"] .bwh-mini-calendar{display:none!important}
+body[data-fulfillment="delivery"] #specialSundayLabel{display:block}
