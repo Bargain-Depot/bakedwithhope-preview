@@ -37,11 +37,12 @@ const isMixed=()=>['Sweet Bundles','Build Your Own Treat Box'].includes(state.ca
 const hasFlavors=()=>state.category!=='Dirty Sodas';
 const miniTres=()=>Object.entries(state.tres).reduce((sum,[id,count])=>sum+Math.min(Number(count)||0,state.picks[id]||0)*(full()?4:1),0);
 const selectedCaramel=()=>full()&&state.picks.caramel?4:0;
+const seasonalCost=()=>Number(state.picks['cinnamon-roll']||0);
 const packagingCharge=()=>state.packaging==='ribbon'?2:state.packaging==='card'?full()?2:3:0;
 const eventCharge=()=>packagingCharge()+(full()&&state.topper?2:0)+(full()&&state.glitter?2:0);
 const sodaBase=()=>3;
 const baseCost=()=>state.category==='T-Shirts'?25*state.shirtQty:state.category==='Dirty Sodas'?sodaBase():full()?35:chosen().price;
-const totalCost=()=>state.category==='T-Shirts'?baseCost():baseCost()+((state.category==='Build Your Own Treat Box'||state.category==='Cookie Bars'||state.category==='Dirty Sodas')?0:miniTres()+selectedCaramel())+(full()||state.category==='Mini Cakes'||state.category==='Cookie Bars'?eventCharge():0);
+const totalCost=()=>state.category==='T-Shirts'?baseCost():baseCost()+seasonalCost()+((state.category==='Build Your Own Treat Box'||state.category==='Cookie Bars'||state.category==='Dirty Sodas')?0:miniTres()+selectedCaramel())+(full()||state.category==='Mini Cakes'||state.category==='Cookie Bars'?eventCharge():0);
 const complete=()=>{
  if(state.category==='T-Shirts')return shirtSizes.includes(state.shirtSize)&&state.shirtQty>=1&&state.shirtQty<=20;
  if(!hasFlavors())return true;
@@ -56,7 +57,7 @@ const fieldsOk=()=>{
  if(full()&&state.glitter&&!state.glitterColor)return false;
  return true;
 };
-const photo=(p)=>p.img||'';
+const photo=(p)=>p.img||'bwh-mini-cakes-hero.webp';
 
 function reset(){
  state.shirtCombo=0;state.shirtSize='Small';state.shirtQty=1;
@@ -115,7 +116,7 @@ function productList(){
   const allowAdd=!atLimit&&!(state.category==='Sweet Bundles'&&selectedType(p.type)>=(p.type==='cakes'?chosen().cakes:chosen().bars));
   const img=photo(p);
   const showTres=(!isMixed()||state.category==='Sweet Bundles')&&!showBars&&p.type==='cakes'&&p.id!=='caramel';
-  return '<article class="ux-product '+(full()?'ux-flavor-card':'')+'">'+(full()?'':'<div class="ux-product-media"><img src="'+esc(img)+'" loading="lazy" alt="'+esc(p.name)+'"></div>')+'<div class="ux-product-body"><span class="ux-micro">'+(p.type==='bars'?'COOKIE BAR':full()?'8×8 CAKE':'MINI CAKE')+'</span><h4>'+esc(p.name)+'</h4><div class="ux-quantity"><button type="button" aria-label="Remove '+esc(p.name)+'" data-ux-minus="'+p.id+'" '+(count===0?'disabled':'')+'>−</button><span aria-live="polite">'+count+'</span><button type="button" aria-label="Add '+esc(p.name)+'" data-ux-plus="'+p.id+'" '+(!allowAdd?'disabled':'')+'>+</button></div>'+(showTres&&count>0?'<div class="ux-tres-qty"><span>Tres Leches <small>+'+fmt(full()?4:1)+'/cake</small></span><div class="ux-tres-controls"><button type="button" data-ux-tres-minus="'+p.id+'" aria-label="One fewer '+esc(p.name)+' Tres Leches" '+(!(state.tres[p.id]>0)?'disabled':'')+'>−</button><strong>'+(state.tres[p.id]||0)+' of '+count+'</strong><button type="button" data-ux-tres-plus="'+p.id+'" aria-label="One more '+esc(p.name)+' Tres Leches" '+((state.tres[p.id]||0)>=count?'disabled':'')+'>+</button></div></div>':p.id==='caramel'&&!isMixed()&&!showBars?'<small class="ux-included">Tres Leches included</small>':'')+'</div></article>';
+  return '<article class="ux-product '+(full()?'ux-flavor-card':'')+'">'+(full()?'':'<div class="ux-product-media"><img src="'+esc(img)+'" loading="lazy" alt="'+esc(p.name)+'"></div>')+'<div class="ux-product-body"><span class="ux-micro">'+(p.type==='bars'?'COOKIE BAR':full()?'8×8 CAKE':'MINI CAKE')+'</span><h4>'+esc(p.name)+'</h4>'+(p.seasonal?'<p class="ux-seasonal-tag">Seasonal flavor · +$1 per cake</p>':'')+'<div class="ux-quantity"><button type="button" aria-label="Remove '+esc(p.name)+'" data-ux-minus="'+p.id+'" '+(count===0?'disabled':'')+'>−</button><span aria-live="polite">'+count+'</span><button type="button" aria-label="Add '+esc(p.name)+'" data-ux-plus="'+p.id+'" '+(!allowAdd?'disabled':'')+'>+</button></div>'+(showTres&&count>0?'<div class="ux-tres-qty"><span>Tres Leches <small>+'+fmt(full()?4:1)+'/cake</small></span><div class="ux-tres-controls"><button type="button" data-ux-tres-minus="'+p.id+'" aria-label="One fewer '+esc(p.name)+' Tres Leches" '+(!(state.tres[p.id]>0)?'disabled':'')+'>−</button><strong>'+(state.tres[p.id]||0)+' of '+count+'</strong><button type="button" data-ux-tres-plus="'+p.id+'" aria-label="One more '+esc(p.name)+' Tres Leches" '+((state.tres[p.id]||0)>=count?'disabled':'')+'>+</button></div></div>':p.id==='caramel'&&!isMixed()&&!showBars?'<small class="ux-included">Tres Leches included</small>':'')+'</div></article>';
  }).join('')+'</div>'+(complete()?'<p class="ux-ready">♡ Your box is ready to review!</p>':'<p class="ux-note">Choose '+(max-sel)+' more '+(max-sel===1?'treat':'treats')+' to continue.</p>');
 }
 function flavorStage(){
