@@ -550,3 +550,44 @@ html.bwh-tiktok-static .feed-slide.cookie-feature.video-feature .video-backdrop{
 .jellycat-feature .jellycat-hero-visual{display:flex;align-items:center;justify-content:center;padding:clamp(14px,3vw,40px)}
 .jellycat-feature .jellycat-hero-visual img{display:block;width:100%;height:100%;max-height:78vh;object-fit:contain;border-radius:22px;box-shadow:0 18px 48px #8b43502b}
 @media(max-width:700px){.jellycat-feature .jellycat-hero-visual{padding:10px 20px}.jellycat-feature .jellycat-hero-visual img{max-height:40vh}}
+
+/* Polished Jellycat hero — mobile-first editorial layout */
+.feed-slide.jellycat-feature{background:linear-gradient(145deg,#fff8f8 0%,#fce8ed 58%,#f8e0e6 100%)}
+.jellycat-feature .slide-inner{max-width:1120px;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(28px,5vw,80px);padding-right:clamp(65px,8vw,110px)}
+.jellycat-feature .copy{max-width:520px}
+.jellycat-feature .eyebrow{font-size:11px;letter-spacing:.19em}
+.jellycat-feature .copy h1{font-size:clamp(48px,5.7vw,86px);line-height:1.04;margin:17px 0 20px}
+.jellycat-feature .copy p{max-width:420px;font-size:clamp(15px,1.3vw,18px);line-height:1.6;margin:0}
+.jellycat-feature .copy .jellycat-price{display:flex;align-items:baseline;gap:12px;margin-top:18px;color:#67444f}
+.jellycat-feature .jellycat-price strong{font:normal 34px/1 'DM Serif Display',serif;color:#56353f}
+.jellycat-feature .jellycat-price span{font-size:13px;font-weight:700}
+.jellycat-feature .actions{margin-top:25px;gap:18px}
+.jellycat-feature .jellycat-hero-visual{width:100%;max-width:460px;min-width:0;padding:0;border-radius:28px;overflow:hidden;background:#f9edf0;box-shadow:0 22px 54px #69374420}
+.jellycat-feature .jellycat-hero-visual img{width:100%;height:min(65vh,570px);max-height:none;object-fit:cover;object-position:center 46%;border-radius:0;box-shadow:none}
+@media(max-width:800px){
+ .jellycat-feature .slide-inner{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:20px;padding:clamp(24px,4vh,38px) 58px 45px 24px;min-height:100%}
+ .jellycat-feature .copy{max-width:none}
+ .jellycat-feature .eyebrow{font-size:10px;letter-spacing:.15em}
+ .jellycat-feature .copy h1{font-size:clamp(38px,9.2vw,58px);margin:12px 0 14px;line-height:1.05}
+ .jellycat-feature .copy p{font-size:13px;line-height:1.48}
+ .jellycat-feature .copy .jellycat-price{margin-top:12px;gap:9px}
+ .jellycat-feature .jellycat-price strong{font-size:27px}
+ .jellycat-feature .jellycat-price span{font-size:11px}
+ .jellycat-feature .actions{margin-top:17px;gap:12px}
+ .jellycat-feature .primary{font-size:12px;padding:13px 17px}
+ .jellycat-feature .jellycat-hero-visual{align-self:center;width:min(100%,370px);max-width:370px;border-radius:19px;flex-shrink:0}
+ .jellycat-feature .jellycat-hero-visual img{width:100%;height:clamp(230px,34vh,380px);max-height:none;object-fit:cover;object-position:center 44%}
+}
+@media(max-width:420px){
+ .jellycat-feature .slide-inner{gap:14px;padding-top:17px;padding-left:20px;padding-right:48px}
+ .jellycat-feature .copy h1{font-size:clamp(35px,9.2vw,43px);margin:9px 0 10px}
+ .jellycat-feature .copy p{font-size:12px;line-height:1.4}
+ .jellycat-feature .copy .jellycat-price{margin-top:9px}
+ .jellycat-feature .actions{margin-top:13px}
+ .jellycat-feature .jellycat-hero-visual img{height:clamp(210px,32vh,310px)}
+}
+@media(max-height:720px) and (max-width:800px){
+ .jellycat-feature .slide-inner{gap:10px;padding-top:12px}
+ .jellycat-feature .copy h1{font-size:clamp(33px,8vw,43px);margin:7px 0}
+ .jellycat-feature .jellycat-hero-visual img{height:clamp(180px,28vh,260px)}
+}
